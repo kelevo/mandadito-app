@@ -1,4 +1,48 @@
+# AGENTS.md — Mandadito (`mandadito-app`)
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+
+## Contexto del Proyecto (Mandadito)
+
+**Mandadito** es una app móvil open-source (Android inicialmente, portable a iOS) para planear comidas semanales, consolidar la lista de compras (*El Mandadito*) y respaldar recetas en Google Drive.
+
+- **Especificación base:** consulta siempre `MANDADITO_SPEC.md` para la visión del producto, esquema de datos, reglas de negocio y paleta visual.
+- **Referencias visuales (Figma):** `docs/figma-views/` (`Login.jpg`, `Semanas.jpg`, `DetalleSemana.jpg`, `DetalleSemana_agregarComida.jpg`, `AgregarComida_agregarIngrediente.jpg`, `Mandadito.jpg`, `RecetaCompleta.jpg`, `RecetaCompletaEditarComplementar.jpg`, `Ajustes.jpg`).
+- **Idioma:** la interfaz de usuario, los textos visibles y los artefactos de OpenSpec van en **español**.
+
+### Stack y Arquitectura
+
+- **Framework:** Expo (`~58`) + React Native (`0.88`) + React (`19`) + TypeScript.
+- **Navegación:** **Expo Router** (`src/app/`). Rutas principales esperadas:
+  - `(auth)/login.tsx` — Login con Google
+  - `(tabs)/semanas.tsx`, `(tabs)/recetas.tsx`, `(tabs)/ajustes.tsx` — Barra inferior flotante personalizada
+  - `semana/[id].tsx`, `mandadito/[semanaId].tsx`, `receta/[id].tsx` y modales/bottom sheets
+- **Estado y persistencia:** `zustand`, `@react-native-async-storage/async-storage`, `expo-secure-store`.
+- **UI y gestos:** `react-native-gesture-handler`, `react-native-reanimated`, `@expo/vector-icons` (`MaterialIcons`) y tipografía **Fredoka** (`expo-font` / `@expo-google-fonts/fredoka`).
+- **Carpetas fuera de rutas:**
+  - `src/components/` — componentes reutilizables
+  - `src/store/` — stores de Zustand
+  - `src/services/` — integraciones externas (ej. Google Drive desacoplado)
+  - `src/theme/` — tokens Light/Dark y tipografía
+  - `src/types/` — interfaces y tipos del dominio
+
+### Reglas de Negocio e Identidad Visual
+
+1. **Consolidación en El Mandadito:** agrupar por `nombre` normalizado + `grupo` de compra; sumar `cantidad` cuando coincida `unidad`. Si difieren unidades, mostrar desglose y conservar `origenComidaIds`.
+2. **Dos caminos al abrir una comida:**
+   - Con `recetaId` → abrir vista de lectura/edición de la receta.
+   - Sin `recetaId` → abrir editor precargado con `comida.ingredientes` para convertirla en receta y guardarla en Google Drive.
+3. **Interacciones clave:** *swipe-to-delete* en tarjetas de comida (`DetalleSemana`) y `ScrollView` horizontal de meses con `overflow: 'hidden'` tras el selector fijo de año (`Semanas`).
+4. **Temas Light/Dark:** usar exclusivamente los tokens definidos en `MANDADITO_SPEC.md` (`#7692FF`, `#7486D6`, `#ABD2FA`, `#091540`, `#101D54`, `#1B2CC1`, `#1E2D6B`, `#EEF1FF`, `#BA1A1A`) en `src/theme/`.
+5. **Google Drive desacoplado:** abstraer el cliente de respaldo (carpeta por defecto `Recetas de Mandadito`) detrás de una interfaz en `src/services/` para poder mockearlo en pruebas.
+
+## Flujo Spec-Driven Development (OpenSpec)
+
+Este repositorio usa **OpenSpec** (`openspec/`) como fuente de verdad para cambios y especificaciones:
+
+- Antes de implementar nuevas funcionalidades o cambios arquitectónicos, crea o actualiza un cambio en `openspec/changes/` usando las skills de OpenSpec (`explore`, `propose`, `new`, `continue`, `ff`, `apply`, `verify`, `update`, `sync`, `archive`, `bulk-archive`, `onboard`).
+- Respeta siempre `openspec/config.yaml` y mantén sincronizadas las especificaciones en `openspec/specs/` al archivar cambios.
+- Los directorios `openspec/` y `.agents/skills/` se versionan en Git junto con el código.
 
 ## Expo has changed — do not trust your training data
 

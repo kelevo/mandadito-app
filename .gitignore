@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# OpenSpec (openspec/ y las skills en .agents/ / .agent/ SÍ se versionan en Git)
+openspec/.cache/
