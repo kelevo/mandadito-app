@@ -1,5 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React, { useState } from 'react';
+import { BlurView } from 'expo-blur';
+import React, { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -12,8 +13,10 @@ import {
   View,
 } from 'react-native';
 
+import type { SemanaMutationResult } from '../../store/useSemanasStore';
 import { FONT_FAMILY, TYPOGRAPHY, useAppTheme, WEEK_DYNAMIC_COLORS } from '../../theme';
 import type { SemanaPlan } from '../../types/mandadito';
+import { formatWeekRangeLabel, getDaysInMonth } from '../../utils/weekDateValidation';
 import { MONTHS_ES } from './YearMonthFilter';
 
 type ActionMode = 'create' | 'duplicate';
@@ -30,15 +33,23 @@ interface WeekActionModalProps {
     anio: number;
     mes: number;
     etiquetaRango: string;
+    startDay: number;
+    startMonth: number;
+    endDay: number;
+    endMonth: number;
     colorHex: string;
-  }) => void;
+  }) => SemanaMutationResult;
   onDuplicate: (params: {
     sourceSemanaId: string;
     anio: number;
     mes: number;
     etiquetaRango: string;
+    startDay: number;
+    startMonth: number;
+    endDay: number;
+    endMonth: number;
     colorHex: string;
-  }) => void;
+  }) => SemanaMutationResult;
 }
 
 export function WeekActionModal({
@@ -52,9 +63,11 @@ export function WeekActionModal({
   onCreate,
   onDuplicate,
 }: WeekActionModalProps) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const [mode, setMode] = useState<ActionMode>(initialMode);
-  const [etiquetaRango, setEtiquetaRango] = useState('');
+  const [startDayText, setStartDayText] = useState('');
+  const [endDayText, setEndDayText] = useState('');
+  const [crossesToNextMonth, setCrossesToNextMonth] = useState(false);
   const [colorHex, setColorHex] = useState<string>(
     WEEK_DYNAMIC_COLORS[semanas.length % WEEK_DYNAMIC_COLORS.length]
   );
@@ -63,33 +76,84 @@ export function WeekActionModal({
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const nextMonth = selectedMonth === 12 ? 1 : selectedMonth + 1;
+  const nextMonthYear = selectedMonth === 12 ? selectedYear + 1 : selectedYear;
+  const maxDaysSelectedMonth = getDaysInMonth(selectedYear, selectedMonth);
+  const maxDaysEndMonth = crossesToNextMonth
+    ? getDaysInMonth(nextMonthYear, nextMonth)
+    : maxDaysSelectedMonth;
+
+  const previewLabel = useMemo(() => {
+    const startDay = Number(startDayText);
+    const endDay = Number(endDayText);
+    if (!Number.isInteger(startDay) || !Number.isInteger(endDay) || startDay < 1 || endDay < 1) {
+      return null;
+    }
+    return formatWeekRangeLabel({
+      startDay,
+      startMonth: selectedMonth,
+      endDay,
+      endMonth: crossesToNextMonth ? nextMonth : selectedMonth,
+    });
+  }, [startDayText, endDayText, selectedMonth, crossesToNextMonth, nextMonth]);
+
+  const handleDayChange = (setter: (value: string) => void) => (raw: string) => {
+    const digitsOnly = raw.replace(/[^0-9]/g, '').slice(0, 2);
+    setter(digitsOnly);
+    if (errorMessage) {
+      setErrorMessage(null);
+    }
+  };
+
   const handleSubmit = () => {
-    const trimmed = etiquetaRango.trim();
-    if (!trimmed) {
-      setErrorMessage('Ingresa un rango de fechas (ej. "04 al 10 de enero").');
+    const startDay = Number(startDayText);
+    const endDay = Number(endDayText);
+
+    if (!startDayText.trim() || !endDayText.trim()) {
+      setErrorMessage('Ingresa el día de inicio y el día de fin.');
       return;
     }
+
+    const startMonth = selectedMonth;
+    const endMonth = crossesToNextMonth ? nextMonth : selectedMonth;
+    const etiquetaRango = formatWeekRangeLabel({ startDay, startMonth, endDay, endMonth });
+
+    let result: SemanaMutationResult;
 
     if (mode === 'duplicate') {
       if (!sourceSemanaId) {
         setErrorMessage('Selecciona una semana origen para duplicar.');
         return;
       }
-      onDuplicate({
+      result = onDuplicate({
         sourceSemanaId,
         anio: selectedYear,
         mes: selectedMonth,
-        etiquetaRango: trimmed,
+        etiquetaRango,
+        startDay,
+        startMonth,
+        endDay,
+        endMonth,
         colorHex,
       });
     } else {
-      onCreate({
+      result = onCreate({
         anio: selectedYear,
         mes: selectedMonth,
-        etiquetaRango: trimmed,
+        etiquetaRango,
+        startDay,
+        startMonth,
+        endDay,
+        endMonth,
         colorHex,
       });
     }
+
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
+    }
+
     onClose();
   };
 
@@ -99,6 +163,17 @@ export function WeekActionModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
+        <BlurView
+          intensity={16}
+          tint={isDark ? 'dark' : 'light'}
+          experimentalBlurMethod="dimezisBlurView"
+          style={StyleSheet.absoluteFill}
+        />
+        <Pressable
+          style={[StyleSheet.absoluteFill, styles.backdropScrim]}
+          onPress={onClose}
+          accessibilityLabel="Cerrar modal al tocar afuera"
+        />
         <View
           style={[
             styles.sheet,
@@ -116,7 +191,10 @@ export function WeekActionModal({
 
           <View style={styles.modeSwitchRow}>
             <Pressable
-              onPress={() => setMode('create')}
+              onPress={() => {
+                setMode('create');
+                setErrorMessage(null);
+              }}
               style={[
                 styles.modeTab,
                 {
@@ -134,7 +212,10 @@ export function WeekActionModal({
               </Text>
             </Pressable>
             <Pressable
-              onPress={() => setMode('duplicate')}
+              onPress={() => {
+                setMode('duplicate');
+                setErrorMessage(null);
+              }}
               disabled={semanas.length === 0}
               style={[
                 styles.modeTab,
@@ -156,7 +237,10 @@ export function WeekActionModal({
           </View>
 
           <Text style={[TYPOGRAPHY.caption, { color: colors.textMuted, marginBottom: 14 }]}>
-            Se guardará en {MONTHS_ES[selectedMonth - 1]} {selectedYear}
+            {MONTHS_ES[selectedMonth - 1]} {selectedYear} (máx. {maxDaysSelectedMonth} días)
+            {crossesToNextMonth
+              ? ` → ${MONTHS_ES[nextMonth - 1]} ${nextMonthYear} (máx. ${maxDaysEndMonth} días)`
+              : ''}
           </Text>
 
           {mode === 'duplicate' && (
@@ -174,7 +258,10 @@ export function WeekActionModal({
                   return (
                     <Pressable
                       key={item.id}
-                      onPress={() => setSourceSemanaId(item.id)}
+                      onPress={() => {
+                        setSourceSemanaId(item.id);
+                        setErrorMessage(null);
+                      }}
                       style={[
                         styles.sourceChip,
                         {
@@ -200,29 +287,87 @@ export function WeekActionModal({
 
           <View style={styles.section}>
             <Text style={[TYPOGRAPHY.bodyMedium, { color: colors.textPrimary, marginBottom: 8 }]}>
-              Etiqueta del rango
+              Rango de días
             </Text>
-            <TextInput
-              value={etiquetaRango}
-              onChangeText={(text) => {
-                setEtiquetaRango(text);
-                if (errorMessage) {
-                  setErrorMessage(null);
-                }
+            <View style={styles.dayInputsRow}>
+              <View style={styles.dayInputCol}>
+                <Text style={[TYPOGRAPHY.caption, { color: colors.textMuted, marginBottom: 4 }]}>
+                  Día inicio ({MONTHS_ES[selectedMonth - 1].slice(0, 3)})
+                </Text>
+                <TextInput
+                  value={startDayText}
+                  onChangeText={handleDayChange(setStartDayText)}
+                  keyboardType="number-pad"
+                  placeholder="01"
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: colors.background,
+                      color: colors.textPrimary,
+                      borderColor: errorMessage ? colors.error : colors.borderSubtle,
+                    },
+                  ]}
+                />
+              </View>
+
+              <View style={styles.dayInputCol}>
+                <Text style={[TYPOGRAPHY.caption, { color: colors.textMuted, marginBottom: 4 }]}>
+                  Día fin ({MONTHS_ES[(crossesToNextMonth ? nextMonth : selectedMonth) - 1].slice(0, 3)})
+                </Text>
+                <TextInput
+                  value={endDayText}
+                  onChangeText={handleDayChange(setEndDayText)}
+                  keyboardType="number-pad"
+                  placeholder="07"
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: colors.background,
+                      color: colors.textPrimary,
+                      borderColor: errorMessage ? colors.error : colors.borderSubtle,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+
+            <Pressable
+              onPress={() => {
+                setCrossesToNextMonth(!crossesToNextMonth);
+                setErrorMessage(null);
               }}
-              placeholder={`Ej. 03 al 09 de ${MONTHS_ES[selectedMonth - 1].toLowerCase()}`}
-              placeholderTextColor={colors.textMuted}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.background,
-                  color: colors.textPrimary,
-                  borderColor: errorMessage ? colors.error : colors.borderSubtle,
-                },
-              ]}
-            />
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: crossesToNextMonth }}
+              style={styles.crossMonthRow}
+            >
+              <View
+                style={[
+                  styles.smallCheckbox,
+                  {
+                    borderColor: colors.accent,
+                    backgroundColor: crossesToNextMonth ? colors.accent : 'transparent',
+                  },
+                ]}
+              >
+                {crossesToNextMonth && (
+                  <MaterialIcons name="check" size={14} color={colors.textOnAccent} />
+                )}
+              </View>
+              <Text style={[TYPOGRAPHY.caption, { color: colors.textPrimary }]}>
+                Cruza hacia {MONTHS_ES[nextMonth - 1].toLowerCase()}
+              </Text>
+            </Pressable>
+
+            {previewLabel && !errorMessage && (
+              <Text style={[TYPOGRAPHY.caption, { color: colors.accent, marginTop: 6 }]}>
+                Vista previa: {previewLabel}
+              </Text>
+            )}
+
             {errorMessage && (
-              <Text style={[TYPOGRAPHY.caption, { color: colors.error, marginTop: 4 }]}>
+              <Text style={[TYPOGRAPHY.caption, { color: colors.error, marginTop: 6 }]}>
                 {errorMessage}
               </Text>
             )}
@@ -272,8 +417,10 @@ export function WeekActionModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(9, 21, 64, 0.45)',
     justifyContent: 'flex-end',
+  },
+  backdropScrim: {
+    backgroundColor: 'rgba(9, 21, 64, 0.25)',
   },
   sheet: {
     borderTopLeftRadius: 26,
@@ -320,6 +467,13 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.medium,
     fontSize: 13,
   },
+  dayInputsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  dayInputCol: {
+    flex: 1,
+  },
   input: {
     borderWidth: 1,
     borderRadius: 14,
@@ -327,6 +481,20 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontFamily: FONT_FAMILY.regular,
     fontSize: 15,
+  },
+  crossMonthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+  smallCheckbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   colorRow: {
     flexDirection: 'row',

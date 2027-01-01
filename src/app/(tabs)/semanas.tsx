@@ -2,9 +2,10 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MandaditoLogo } from '../../components/common/MandaditoLogo';
+import { BottomBlurDock } from '../../components/navigation/BottomBlurDock';
 import { PendingAlertBanner } from '../../components/semanas/PendingAlertBanner';
 import { WeekActionModal } from '../../components/semanas/WeekActionModal';
 import { WeekCard } from '../../components/semanas/WeekCard';
@@ -21,7 +22,6 @@ import { FONT_FAMILY, TYPOGRAPHY, useAppTheme } from '../../theme';
 
 export default function SemanasScreen() {
   const { colors } = useAppTheme();
-  const insets = useSafeAreaInsets();
   const userName = useSettingsStore((s) => s.userName);
 
   const semanas = useSemanasStore((s) => s.semanas);
@@ -50,6 +50,7 @@ export default function SemanasScreen() {
     () => (currentSemana ? getSemanaPendingCount(currentSemana) : 0),
     [currentSemana]
   );
+  const showPendingAlert = Boolean(currentSemana?.surtidoActivo) && currentPendingCount > 0;
   const visibleSemanas = useMemo(
     () => getSemanasByYearAndMonth(semanas, selectedYear, selectedMonth),
     [semanas, selectedYear, selectedMonth]
@@ -79,7 +80,7 @@ export default function SemanasScreen() {
           <MandaditoLogo />
         </View>
 
-        {currentSemana && (
+        {showPendingAlert && currentSemana && (
           <View style={styles.alertWrapper}>
             <PendingAlertBanner
               pendingCount={currentPendingCount}
@@ -154,10 +155,7 @@ export default function SemanasScreen() {
       </ScrollView>
 
       {targetMandaditoSemana && (
-        <View
-          style={[styles.ctaContainer, { bottom: Math.max(insets.bottom, 14) + 82 }]}
-          pointerEvents="box-none"
-        >
+        <BottomBlurDock>
           <Pressable
             onPress={() => router.push(`/mandadito/${targetMandaditoSemana.id}`)}
             accessibilityRole="button"
@@ -169,7 +167,7 @@ export default function SemanasScreen() {
           >
             <Text style={[TYPOGRAPHY.button, { color: colors.textOnAccent }]}>Ver mandadito</Text>
           </Pressable>
-        </View>
+        </BottomBlurDock>
       )}
 
       <WeekActionModal
@@ -181,12 +179,8 @@ export default function SemanasScreen() {
         selectedMonth={selectedMonth}
         semanas={semanas}
         onClose={() => setModalVisible(false)}
-        onCreate={(params) => {
-          createSemana(params);
-        }}
-        onDuplicate={(params) => {
-          duplicateSemana(params);
-        }}
+        onCreate={(params) => createSemana(params)}
+        onDuplicate={(params) => duplicateSemana(params)}
       />
     </SafeAreaView>
   );
@@ -199,10 +193,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 175,
+    paddingBottom: 185,
   },
   logoRow: {
-    marginBottom: 14,
+    marginTop: 8,
+    marginBottom: 22,
   },
   alertWrapper: {
     marginBottom: 16,
@@ -251,12 +246,6 @@ const styles = StyleSheet.create({
   emptyActionText: {
     fontFamily: FONT_FAMILY.semiBold,
     fontSize: 14,
-  },
-  ctaContainer: {
-    position: 'absolute',
-    left: 22,
-    right: 22,
-    bottom: 102,
   },
   ctaButton: {
     height: 50,

@@ -161,6 +161,7 @@ export const SEED_SEMANAS: SemanaPlan[] = [
     etiquetaRango: '13 al 19 de diciembre',
     colorHex: '#1B2CC1',
     esSemanaActual: true,
+    surtidoActivo: false,
     comidas: buildComidasSemanaActual(),
     extrasMandadito: [],
   },

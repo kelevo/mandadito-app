@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { BlurView } from 'expo-blur';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -34,12 +35,12 @@ export function YearMonthFilter({
   onSelectYear,
   onSelectMonth,
 }: YearMonthFilterProps) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const [yearModalVisible, setYearModalVisible] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
-    const approxOffset = Math.max(0, (selectedMonth - 2) * 92);
+    const approxOffset = Math.max(0, (selectedMonth - 3) * 94);
     const timer = setTimeout(() => {
       scrollRef.current?.scrollTo({ x: approxOffset, animated: false });
     }, 60);
@@ -48,57 +49,64 @@ export function YearMonthFilter({
 
   return (
     <View style={styles.row}>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scrollView}
+        contentContainerStyle={styles.monthsContent}
+      >
+        {MONTHS_ES.map((monthName, index) => {
+          const monthNumber = index + 1;
+          const isActive = monthNumber === selectedMonth;
+          return (
+            <Pressable
+              key={monthName}
+              onPress={() => onSelectMonth(monthNumber)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
+              style={[
+                styles.monthChip,
+                {
+                  backgroundColor: isActive ? colors.accent : colors.card,
+                  borderColor: isActive ? colors.accent : colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.monthText,
+                  {
+                    color: isActive ? colors.textOnAccent : colors.textPrimary,
+                    fontFamily: isActive ? FONT_FAMILY.semiBold : FONT_FAMILY.medium,
+                  },
+                ]}
+              >
+                {monthName}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {/* Botón flotante con sombra direccional (Figma: X:4, Y:0, Blur:5, #003168 25%) */}
       <Pressable
         onPress={() => setYearModalVisible(true)}
         accessibilityRole="button"
         accessibilityLabel={`Año ${selectedYear}, cambiar año`}
-        style={[styles.yearPill, { backgroundColor: colors.primary }]}
+        style={[
+          styles.yearPill,
+          {
+            backgroundColor: colors.primary,
+            boxShadow: isDark
+              ? '4px 0px 6px 0px rgba(0, 0, 0, 0.45)'
+              : '4px 0px 5px 0px rgba(0, 49, 104, 0.25)',
+          },
+        ]}
       >
         <Text style={[styles.yearText, { color: colors.textOnAccent }]}>{selectedYear}</Text>
         <MaterialIcons name="keyboard-arrow-down" size={20} color={colors.textOnAccent} />
       </Pressable>
-
-      {/* Contenedor con overflow hidden para recortar limpiamente los meses tras el selector fijo de año */}
-      <View style={styles.monthsClipContainer}>
-        <ScrollView
-          ref={scrollRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.monthsContent}
-        >
-          {MONTHS_ES.map((monthName, index) => {
-            const monthNumber = index + 1;
-            const isActive = monthNumber === selectedMonth;
-            return (
-              <Pressable
-                key={monthName}
-                onPress={() => onSelectMonth(monthNumber)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isActive }}
-                style={[
-                  styles.monthChip,
-                  {
-                    backgroundColor: isActive ? colors.accent : colors.card,
-                    borderColor: isActive ? colors.accent : colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.monthText,
-                    {
-                      color: isActive ? colors.textOnAccent : colors.textPrimary,
-                      fontFamily: isActive ? FONT_FAMILY.semiBold : FONT_FAMILY.medium,
-                    },
-                  ]}
-                >
-                  {monthName}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
 
       <Modal
         visible={yearModalVisible}
@@ -106,7 +114,18 @@ export function YearMonthFilter({
         animationType="fade"
         onRequestClose={() => setYearModalVisible(false)}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setYearModalVisible(false)}>
+        <View style={styles.modalBackdrop}>
+          <BlurView
+            intensity={16}
+            tint={isDark ? 'dark' : 'light'}
+            experimentalBlurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFill}
+          />
+          <Pressable
+            style={[StyleSheet.absoluteFill, styles.modalScrim]}
+            onPress={() => setYearModalVisible(false)}
+            accessibilityLabel="Cerrar selector de año"
+          />
           <View
             style={[
               styles.modalCard,
@@ -147,7 +166,7 @@ export function YearMonthFilter({
               );
             })}
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </View>
   );
@@ -155,38 +174,37 @@ export function YearMonthFilter({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  yearPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    position: 'relative',
+    height: 44,
     justifyContent: 'center',
-    paddingHorizontal: 14,
-    height: 38,
-    borderRadius: 19,
-    gap: 2,
-    zIndex: 2,
-    shadowColor: '#091540',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.14,
-    shadowRadius: 6,
-    elevation: 4,
+    overflow: 'visible',
   },
-  yearText: {
-    fontFamily: FONT_FAMILY.semiBold,
-    fontSize: 15,
-  },
-  monthsClipContainer: {
+  scrollView: {
     flex: 1,
-    overflow: 'hidden',
+    marginLeft: 18,
   },
   monthsContent: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingLeft: 78,
     paddingRight: 16,
+  },
+  yearPill: {
+    position: 'absolute',
+    left: 0,
+    zIndex: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    height: 36,
+    borderRadius: 18,
+    gap: 2,
+  },
+  yearText: {
+    fontFamily: FONT_FAMILY.semiBold,
+    fontSize: 15,
   },
   monthChip: {
     paddingHorizontal: 14,
@@ -201,10 +219,12 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(9, 21, 64, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  modalScrim: {
+    backgroundColor: 'rgba(9, 21, 64, 0.25)',
   },
   modalCard: {
     width: '100%',

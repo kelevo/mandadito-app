@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { BlurView } from 'expo-blur';
 import type { Tabs } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,6 +15,8 @@ const TAB_CONFIG: Record<string, { label: string; icon: TabIconName }> = {
   ajustes: { label: 'Ajustes', icon: 'settings' },
 };
 
+const ROUTES_WITH_BOTTOM_DOCK = new Set(['semanas', 'ajustes']);
+
 export function FloatingTabBar({
   state,
   descriptors,
@@ -22,12 +25,40 @@ export function FloatingTabBar({
   insets,
 }: BottomTabBarProps) {
   const { colors, isDark } = useAppTheme();
+  const activeRouteName = state.routes[state.index]?.name ?? '';
+  const showOwnBlurBackdrop = !ROUTES_WITH_BOTTOM_DOCK.has(activeRouteName);
 
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 14) }]}
+      style={[
+        styles.wrapper,
+        showOwnBlurBackdrop && styles.wrapperWithBackdrop,
+        { paddingBottom: insets.bottom + 14 },
+      ]}
     >
+      {showOwnBlurBackdrop && (
+        <>
+          <BlurView
+            intensity={24}
+            tint={isDark ? 'dark' : 'light'}
+            experimentalBlurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(9, 21, 64, 0.35)'
+                  : 'rgba(255, 255, 255, 0.10)',
+              },
+            ]}
+          />
+        </>
+      )}
+
       <View
         style={[
           styles.bar,
@@ -97,6 +128,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 22,
     backgroundColor: 'transparent',
+  },
+  wrapperWithBackdrop: {
+    paddingTop: 12,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    overflow: 'hidden',
   },
   bar: {
     flexDirection: 'row',

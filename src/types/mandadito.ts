@@ -52,6 +52,7 @@ export interface SemanaPlan {
   etiquetaRango: string; // ej. "13 al 19 de diciembre"
   colorHex: string;
   esSemanaActual?: boolean;
+  surtidoActivo?: boolean;
   completadaManual?: boolean;
   comidas: ComidaSlot[];
   extrasMandadito: IngredienteItem[];

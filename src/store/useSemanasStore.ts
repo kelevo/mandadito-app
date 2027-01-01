@@ -4,12 +4,17 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { WEEK_DYNAMIC_COLORS } from '../theme/tokens';
 import type { ComidaSlot, IngredienteItem, SemanaPlan } from '../types/mandadito';
+import { validateWeekRange } from '../utils/weekDateValidation';
 import { INITIAL_SEED_MONTH, INITIAL_SEED_YEAR, SEED_SEMANAS } from './seedData';
 
 export interface CreateSemanaInput {
   anio: number;
   mes: number;
   etiquetaRango: string;
+  startDay?: number;
+  startMonth?: number;
+  endDay?: number;
+  endMonth?: number;
   colorHex?: string;
 }
 
@@ -18,8 +23,16 @@ export interface DuplicateSemanaInput {
   anio: number;
   mes: number;
   etiquetaRango: string;
+  startDay?: number;
+  startMonth?: number;
+  endDay?: number;
+  endMonth?: number;
   colorHex?: string;
 }
+
+export type SemanaMutationResult =
+  | { ok: true; semana: SemanaPlan }
+  | { ok: false; error: string };
 
 interface SemanasState {
   semanas: SemanaPlan[];
@@ -31,8 +44,8 @@ interface SemanasState {
   setSelectedYear: (anio: number) => void;
   setSelectedMonth: (mes: number) => void;
   seedIfEmpty: () => void;
-  createSemana: (input: CreateSemanaInput) => SemanaPlan;
-  duplicateSemana: (input: DuplicateSemanaInput) => SemanaPlan | null;
+  createSemana: (input: CreateSemanaInput) => SemanaMutationResult;
+  duplicateSemana: (input: DuplicateSemanaInput) => SemanaMutationResult;
   setHasHydrated: (hydrated: boolean) => void;
 }
 
@@ -57,7 +70,11 @@ function cloneIngredientesResetComprado(
     ...ing,
     id: generateId('ing'),
     comprado: false,
-    origenComidaIds: newComidaId ? [newComidaId] : ing.origenComidaIds ? [...ing.origenComidaIds] : undefined,
+    origenComidaIds: newComidaId
+      ? [newComidaId]
+      : ing.origenComidaIds
+        ? [...ing.origenComidaIds]
+        : undefined,
   }));
 }
 
@@ -88,15 +105,41 @@ export const useSemanasStore = create<SemanasState>()(
         }
       },
 
-      createSemana: ({ anio, mes, etiquetaRango, colorHex }) => {
+      createSemana: ({
+        anio,
+        mes,
+        etiquetaRango,
+        startDay,
+        startMonth,
+        endDay,
+        endMonth,
+        colorHex,
+      }) => {
         const currentSemanas = get().semanas;
+        const validation = validateWeekRange({
+          anio,
+          mes,
+          etiquetaRango,
+          startDay,
+          startMonth,
+          endDay,
+          endMonth,
+          existingSemanas: currentSemanas,
+        });
+
+        if (!validation.valid) {
+          return { ok: false, error: validation.error };
+        }
+
         const newId = `${anio}-${padTwo(mes)}-${Date.now()}`;
         const nuevaSemana: SemanaPlan = {
           id: newId,
           anio,
           mes,
-          etiquetaRango: etiquetaRango.trim(),
+          etiquetaRango: validation.normalizedLabel,
           colorHex: colorHex ?? pickDynamicColor(currentSemanas.length),
+          esSemanaActual: false,
+          surtidoActivo: false,
           comidas: [],
           extrasMandadito: [],
         };
@@ -108,14 +151,39 @@ export const useSemanasStore = create<SemanasState>()(
           hasSeeded: true,
         });
 
-        return nuevaSemana;
+        return { ok: true, semana: nuevaSemana };
       },
 
-      duplicateSemana: ({ sourceSemanaId, anio, mes, etiquetaRango, colorHex }) => {
+      duplicateSemana: ({
+        sourceSemanaId,
+        anio,
+        mes,
+        etiquetaRango,
+        startDay,
+        startMonth,
+        endDay,
+        endMonth,
+        colorHex,
+      }) => {
         const currentSemanas = get().semanas;
         const source = currentSemanas.find((s) => s.id === sourceSemanaId);
         if (!source) {
-          return null;
+          return { ok: false, error: 'No se encontró la semana origen para duplicar.' };
+        }
+
+        const validation = validateWeekRange({
+          anio,
+          mes,
+          etiquetaRango,
+          startDay,
+          startMonth,
+          endDay,
+          endMonth,
+          existingSemanas: currentSemanas,
+        });
+
+        if (!validation.valid) {
+          return { ok: false, error: validation.error };
         }
 
         const clonedComidas: ComidaSlot[] = source.comidas.map((comida) => {
@@ -133,9 +201,10 @@ export const useSemanasStore = create<SemanasState>()(
           id: `${anio}-${padTwo(mes)}-${Date.now()}`,
           anio,
           mes,
-          etiquetaRango: etiquetaRango.trim(),
+          etiquetaRango: validation.normalizedLabel,
           colorHex: colorHex ?? source.colorHex ?? pickDynamicColor(currentSemanas.length),
           esSemanaActual: false,
+          surtidoActivo: false,
           completadaManual: false,
           comidas: clonedComidas,
           extrasMandadito: clonedExtras,
@@ -148,7 +217,7 @@ export const useSemanasStore = create<SemanasState>()(
           hasSeeded: true,
         });
 
-        return duplicatedSemana;
+        return { ok: true, semana: duplicatedSemana };
       },
     }),
     {

@@ -10,9 +10,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MandaditoLogo } from '../../components/common/MandaditoLogo';
+import { BottomBlurDock } from '../../components/navigation/BottomBlurDock';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { FONT_FAMILY, PALETTE, TYPOGRAPHY, useAppTheme } from '../../theme';
 import type { ThemeMode } from '../../types/mandadito';
@@ -29,7 +30,6 @@ const THEME_OPTIONS: {
 
 export default function AjustesScreen() {
   const { colors, mode, setMode } = useAppTheme();
-  const insets = useSafeAreaInsets();
   const driveBackupEnabled = useSettingsStore((s) => s.driveBackupEnabled);
   const driveFolderName = useSettingsStore((s) => s.driveFolderName);
   const setDriveBackupEnabled = useSettingsStore((s) => s.setDriveBackupEnabled);
@@ -153,7 +153,7 @@ export default function AjustesScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.bottomAction, { bottom: Math.max(insets.bottom, 14) + 82 }]}>
+      <BottomBlurDock>
         <Pressable
           onPress={handleLogoutPress}
           accessibilityRole="button"
@@ -162,7 +162,7 @@ export default function AjustesScreen() {
         >
           <Text style={[TYPOGRAPHY.button, { color: colors.textOnAccent }]}>Cerrar sesión</Text>
         </Pressable>
-      </View>
+      </BottomBlurDock>
     </SafeAreaView>
   );
 }
@@ -237,12 +237,6 @@ const styles = StyleSheet.create({
   themeChipLabel: {
     fontFamily: FONT_FAMILY.medium,
     fontSize: 13,
-  },
-  bottomAction: {
-    position: 'absolute',
-    left: 22,
-    right: 22,
-    bottom: 102,
   },
   logoutButton: {
     height: 50,
