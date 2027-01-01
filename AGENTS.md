@@ -32,9 +32,17 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 2. **Dos caminos al abrir una comida:**
    - Con `recetaId` → abrir vista de lectura/edición de la receta.
    - Sin `recetaId` → abrir editor precargado con `comida.ingredientes` para convertirla en receta y guardarla en Google Drive.
-3. **Interacciones clave:** *swipe-to-delete* en tarjetas de comida (`DetalleSemana`) y `ScrollView` horizontal de meses con `overflow: 'hidden'` tras el selector fijo de año (`Semanas`).
+3. **Interacciones clave:** *swipe-to-delete* en tarjetas de comida (`DetalleSemana`) y `ScrollView` horizontal de meses deslizándose detrás del selector fijo flotante de año (`Semanas`).
 4. **Temas Light/Dark:** usar exclusivamente los tokens definidos en `MANDADITO_SPEC.md` (`#7692FF`, `#7486D6`, `#ABD2FA`, `#091540`, `#101D54`, `#1B2CC1`, `#1E2D6B`, `#EEF1FF`, `#BA1A1A`) en `src/theme/`.
 5. **Google Drive desacoplado:** abstraer el cliente de respaldo (carpeta por defecto `Recetas de Mandadito`) detrás de una interfaz en `src/services/` para poder mockearlo en pruebas.
+
+### Convenciones Visuales y de UI (aplicar en todas las vistas y futuras propuestas OpenSpec)
+
+- **Logo oficial:** usar `MandaditoLogo` (`react-native-svg` basado en `docs/assets-utiles/LogoCompletoConMAzul.svg`, tamaño base `151×32`) con la "M" en `#7692FF` y el texto en `#1D1D1B` (Light) / `#FFFFFF` (Dark), con margen superior e inferior generoso (`marginTop: 8`, `marginBottom: 22`).
+- **Selector de año flotante:** el botón de año (`height: 36`, `borderRadius: 18`) flota sobre el borde izquierdo del `ScrollView` de meses sin recorte rectangular opaco, usando la sombra direccional de Figma (`boxShadow: '4px 0px 5px 0px rgba(0, 49, 104, 0.25)'` en Light y `'4px 0px 6px 0px rgba(0, 0, 0, 0.45)'` en Dark).
+- **Navegación inferior flotante con *Background Blur*:** el área inferior de navegación (`FloatingTabBar` y `BottomBlurDock`) usa `expo-blur` (`BlurView`, esquinas superiores `20px`) y despeje inferior `insets.bottom + 14` para no pegarse a los botones de navegación del sistema del teléfono.
+- **Modales y Bottom Sheets:** todos los modales deben cerrarse tanto con su botón `X` como **al tocar fuera del contenido**, y deben llevar un fondo con efecto *blur* ligero (`BlurView` `intensity={16}` + scrim sutil) para dar sensación de profundidad.
+- **Validación de semanas:** usar `src/utils/weekDateValidation.ts` para impedir semanas duplicadas con el mismo rango y días fuera del calendario real del mes (incluyendo años bisiestos y cruces de fin de mes).
 
 ## Flujo Spec-Driven Development (OpenSpec)
 
