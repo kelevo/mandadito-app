@@ -1,0 +1,173 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { WEEK_DYNAMIC_COLORS } from '../theme/tokens';
+import type { ComidaSlot, IngredienteItem, SemanaPlan } from '../types/mandadito';
+import { INITIAL_SEED_MONTH, INITIAL_SEED_YEAR, SEED_SEMANAS } from './seedData';
+
+export interface CreateSemanaInput {
+  anio: number;
+  mes: number;
+  etiquetaRango: string;
+  colorHex?: string;
+}
+
+export interface DuplicateSemanaInput {
+  sourceSemanaId: string;
+  anio: number;
+  mes: number;
+  etiquetaRango: string;
+  colorHex?: string;
+}
+
+interface SemanasState {
+  semanas: SemanaPlan[];
+  selectedYear: number;
+  selectedMonth: number;
+  hasSeeded: boolean;
+  hasHydrated: boolean;
+
+  setSelectedYear: (anio: number) => void;
+  setSelectedMonth: (mes: number) => void;
+  seedIfEmpty: () => void;
+  createSemana: (input: CreateSemanaInput) => SemanaPlan;
+  duplicateSemana: (input: DuplicateSemanaInput) => SemanaPlan | null;
+  setHasHydrated: (hydrated: boolean) => void;
+}
+
+function generateId(prefix: string): string {
+  const randomPart = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now()}-${randomPart}`;
+}
+
+function pickDynamicColor(index: number): string {
+  return WEEK_DYNAMIC_COLORS[index % WEEK_DYNAMIC_COLORS.length];
+}
+
+function padTwo(num: number): string {
+  return String(num).padStart(2, '0');
+}
+
+function cloneIngredientesResetComprado(
+  ingredientes: IngredienteItem[],
+  newComidaId?: string
+): IngredienteItem[] {
+  return ingredientes.map((ing) => ({
+    ...ing,
+    id: generateId('ing'),
+    comprado: false,
+    origenComidaIds: newComidaId ? [newComidaId] : ing.origenComidaIds ? [...ing.origenComidaIds] : undefined,
+  }));
+}
+
+export const useSemanasStore = create<SemanasState>()(
+  persist(
+    (set, get) => ({
+      semanas: [],
+      selectedYear: INITIAL_SEED_YEAR,
+      selectedMonth: INITIAL_SEED_MONTH,
+      hasSeeded: false,
+      hasHydrated: false,
+
+      setSelectedYear: (selectedYear) => set({ selectedYear }),
+
+      setSelectedMonth: (selectedMonth) => set({ selectedMonth }),
+
+      setHasHydrated: (hasHydrated) => set({ hasHydrated }),
+
+      seedIfEmpty: () => {
+        const { hasSeeded, semanas } = get();
+        if (!hasSeeded && semanas.length === 0) {
+          set({
+            semanas: SEED_SEMANAS,
+            selectedYear: INITIAL_SEED_YEAR,
+            selectedMonth: INITIAL_SEED_MONTH,
+            hasSeeded: true,
+          });
+        }
+      },
+
+      createSemana: ({ anio, mes, etiquetaRango, colorHex }) => {
+        const currentSemanas = get().semanas;
+        const newId = `${anio}-${padTwo(mes)}-${Date.now()}`;
+        const nuevaSemana: SemanaPlan = {
+          id: newId,
+          anio,
+          mes,
+          etiquetaRango: etiquetaRango.trim(),
+          colorHex: colorHex ?? pickDynamicColor(currentSemanas.length),
+          comidas: [],
+          extrasMandadito: [],
+        };
+
+        set({
+          semanas: [...currentSemanas, nuevaSemana],
+          selectedYear: anio,
+          selectedMonth: mes,
+          hasSeeded: true,
+        });
+
+        return nuevaSemana;
+      },
+
+      duplicateSemana: ({ sourceSemanaId, anio, mes, etiquetaRango, colorHex }) => {
+        const currentSemanas = get().semanas;
+        const source = currentSemanas.find((s) => s.id === sourceSemanaId);
+        if (!source) {
+          return null;
+        }
+
+        const clonedComidas: ComidaSlot[] = source.comidas.map((comida) => {
+          const newComidaId = generateId('comida');
+          return {
+            ...comida,
+            id: newComidaId,
+            ingredientes: cloneIngredientesResetComprado(comida.ingredientes, newComidaId),
+          };
+        });
+
+        const clonedExtras = cloneIngredientesResetComprado(source.extrasMandadito);
+
+        const duplicatedSemana: SemanaPlan = {
+          id: `${anio}-${padTwo(mes)}-${Date.now()}`,
+          anio,
+          mes,
+          etiquetaRango: etiquetaRango.trim(),
+          colorHex: colorHex ?? source.colorHex ?? pickDynamicColor(currentSemanas.length),
+          esSemanaActual: false,
+          completadaManual: false,
+          comidas: clonedComidas,
+          extrasMandadito: clonedExtras,
+        };
+
+        set({
+          semanas: [...currentSemanas, duplicatedSemana],
+          selectedYear: anio,
+          selectedMonth: mes,
+          hasSeeded: true,
+        });
+
+        return duplicatedSemana;
+      },
+    }),
+    {
+      name: 'mandadito-semanas-v1',
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({
+        semanas: state.semanas,
+        selectedYear: state.selectedYear,
+        selectedMonth: state.selectedMonth,
+        hasSeeded: state.hasSeeded,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) {
+          return;
+        }
+        state.seedIfEmpty();
+        state.setHasHydrated(true);
+      },
+    }
+  )
+);

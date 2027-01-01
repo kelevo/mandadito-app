@@ -1,0 +1,19 @@
+import { Tabs } from 'expo-router';
+import React from 'react';
+
+import { FloatingTabBar } from '../../components/navigation/FloatingTabBar';
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <Tabs.Screen name="semanas" options={{ title: 'Semanas' }} />
+      <Tabs.Screen name="recetas" options={{ title: 'Recetas' }} />
+      <Tabs.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+    </Tabs>
+  );
+}
