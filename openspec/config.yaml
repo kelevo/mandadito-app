@@ -8,19 +8,20 @@ context: |
   Proyecto: Mandadito (`mandadito-app`)
   - Aplicación móvil open-source de planeación semanal de comidas, lista consolidada de compras ("El Mandadito") y recetario sincronizado con Google Drive.
   - Stack: React Native (0.88) + Expo (~58) + TypeScript + Expo Router (`src/app/`) + Zustand + `@expo/vector-icons` (`MaterialIcons`) + tipografía `Fredoka`.
-  - Documentación fuente: `MANDADITO_SPEC.md` y vistas de referencia en `docs/figma-views/`.
+  - Documentación fuente: `docs/PRODUCT_SPEC.md` y vistas de referencia en `docs/figma-views/`.
   - Estructura objetivo:
     - `src/app/`: rutas y pantallas con Expo Router (`(auth)/login`, `(tabs)/semanas`, `(tabs)/recetas`, `(tabs)/ajustes`, `semana/[id]`, `mandadito/[semanaId]`, `receta/[id]`, modales).
     - `src/components/`, `src/store/`, `src/services/`, `src/theme/`, `src/types/`: lógica, UI reutilizable, estado y servicios.
   - Reglas de negocio clave:
     1. Consolidación semanal en El Mandadito: agrupar por nombre normalizado + grupo de compra; sumar cantidades con misma unidad y mostrar desglose si difieren, conservando `origenComidaIds`.
     2. Dos caminos al tocar una comida: si tiene `recetaId`, abrir vista de lectura/edición; si no tiene, abrir editor precargado con los ingredientes del mandadito de esa comida.
-    3. Identidad visual: separar tokens Light/Dark en `src/theme/` según la paleta de `MANDADITO_SPEC.md` y tipografía `Fredoka`.
-    4. Google Drive: mantener el servicio de respaldo (carpeta por defecto `Recetas de Mandadito`) desacoplado tras una interfaz para facilitar mocks y pruebas unitarias.
+    3. Identidad visual: separar tokens Light/Dark en `src/theme/` según la paleta de `docs/PRODUCT_SPEC.md` y tipografía `Fredoka`.
+    4. Consistencia de Header y Footer: usar siempre `AppHeader` (`logo-only` o `with-back`) como encabezado único y `FloatingTabBar` + `BottomBlurDock` como pie de navegación único en todas las pantallas principales.
+    5. Google Drive: mantener el servicio de respaldo (carpeta por defecto `Recetas de Mandadito`) desacoplado tras una interfaz para facilitar mocks y pruebas unitarias.
 
 rules:
   proposal:
-    - Referenciar explícitamente las secciones relevantes de MANDADITO_SPEC.md y las capturas de docs/figma-views/.
+    - Referenciar explícitamente las secciones relevantes de docs/PRODUCT_SPEC.md y las capturas de docs/figma-views/.
     - Incluir una sección clara de alcance (In Scope / Out of Scope).
   tasks:
     - Dividir las tareas en incrementos pequeños y verificables.

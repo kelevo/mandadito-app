@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MandaditoLogo } from '../../components/common/MandaditoLogo';
+import { AppHeader } from '../../components/navigation/AppHeader';
 import { BottomBlurDock } from '../../components/navigation/BottomBlurDock';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { FONT_FAMILY, PALETTE, TYPOGRAPHY, useAppTheme } from '../../theme';
@@ -44,17 +44,13 @@ export default function AjustesScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={styles.topHeader}>
-        <Pressable
-          onPress={() => router.replace('/(tabs)/semanas')}
-          accessibilityRole="button"
-          accessibilityLabel="Volver a Semanas"
-          style={[styles.backButton, { borderColor: colors.border, backgroundColor: colors.card }]}
-        >
-          <MaterialIcons name="arrow-back" size={20} color={colors.textPrimary} />
-        </Pressable>
-        <MandaditoLogo />
-        <View style={styles.headerSpacer} />
+      <View style={styles.topPadding}>
+        <AppHeader
+          variant="with-back"
+          horizontalPadding={20}
+          onBackPress={() => router.replace('/(tabs)/semanas')}
+          backAccessibilityLabel="Volver a Semanas"
+        />
       </View>
 
       <ScrollView
@@ -171,24 +167,8 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
   },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 14,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerSpacer: {
-    width: 38,
+  topPadding: {
+    paddingTop: 12,
   },
   content: {
     paddingHorizontal: 22,

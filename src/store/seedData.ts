@@ -5,11 +5,16 @@ const DIAS: DiaSemana[] = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const COMIDAS_BASE_ACTUAL: {
   tipo: 'Desayuno' | 'Comida' | 'Cena';
   nombre: string;
+  recetaId?: string;
   complementoNombre?: string;
 }[] = [
-  { tipo: 'Desayuno', nombre: 'Huevos a la mexicana' },
-  { tipo: 'Comida', nombre: 'Pechuga asada', complementoNombre: 'Sopa fría' },
-  { tipo: 'Cena', nombre: 'Quesadillas con aguacate' },
+  {
+    tipo: 'Desayuno',
+    nombre: 'Huevos a la mexicana con frijoles',
+    recetaId: 'receta-seed-huevos',
+  },
+  { tipo: 'Comida', nombre: 'Pollo enchilado', complementoNombre: 'Sopa fría' },
+  { tipo: 'Cena', nombre: 'Molletes con picadillo' },
 ];
 
 function buildComidasSemanaActual(): ComidaSlot[] {
@@ -23,6 +28,7 @@ function buildComidasSemanaActual(): ComidaSlot[] {
         dia,
         tipo: base.tipo,
         nombre: base.nombre,
+        recetaId: diaIdx === 0 ? base.recetaId : undefined,
         complementoNombre: base.complementoNombre,
         ingredientes:
           diaIdx === 0 && slotIdx === 0
