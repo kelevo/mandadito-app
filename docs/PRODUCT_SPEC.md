@@ -64,8 +64,8 @@ Cada fin de semana (sábado o domingo) se arma la lista para el mercado y el sú
 
 ## 3. Referencia de Vistas (Figma)
 
-1. **Login** — `./docs/figma-views/Login_2.jpg`
-   - Logo **Mandadito**, saludo, ilustración 3D (`assets/images/login-basket-3d.png`) y botón **Iniciar sesión con Google**.
+1. **Splash minimalista (Arranque *offline-first*)**
+   - Pantalla inicial con únicamente el logotipo oficial de **Mandadito** centrado (`MandaditoLogo`, Light/Dark) mientras cargan las fuentes Fredoka y los stores locales, transitando directamente a **Semanas** sin Login obligatorio.
 2. **Semanas (Home)** — `./docs/figma-views/Semanas_3.jpg`
    - Alerta superior interactiva de productos pendientes en la semana actual.
    - Selector de año fijo (`2026`) + `ScrollView` horizontal de meses (`overflow: 'hidden'`, sin encimar letras).
@@ -87,14 +87,14 @@ Cada fin de semana (sábado o domingo) se arma la lista para el mercado y el sú
    - **Camino 1 (sin receta):** precarga ingredientes del mandadito relacionados a la comida para completar pasos, tags y guardar en Drive.
    - **Camino 2 (con receta):** edición de ingredientes, pasos y complementos.
 9. **Ajustes** — `./docs/figma-views/Ajustes_2.jpg`
-   - Checkbox/toggle de respaldo en Google Drive, nombre de carpeta (`Recetas de Mandadito`) y cerrar sesión.
+   - Checkbox `"¿Guardar recetas en Google Drive?"` con OAuth/permisos de Google Drive, verificación de carpeta existente, desconexión con advertencia temática (conservando recetas locales), nombre de carpeta (`Recetas de Mandadito`) y selector de apariencia Light/Dark.
 
 ---
 
 ## 4. Diagrama de Navegación
 
 ```text
-[Login con Google]
+[Splash Minimalista (MandaditoLogo)]
        │
        ▼
 [App Principal — Bottom Nav Flotante]
@@ -103,7 +103,7 @@ Cada fin de semana (sábado o domingo) se arma la lista para el mercado y el sú
  │                    ├──► Mandadito (Checklist consolidada + extras)
  │                    └──► Receta (Camino 1: precargada / Camino 2: completa)
  ├── Recetas ──► Detalle / Editar Receta
- └── Ajustes (Google Drive, carpeta, sesión)
+ └── Ajustes (Google Drive OAuth, carpeta, desconexión, apariencia)
 ```
 
 ---

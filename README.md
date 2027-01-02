@@ -30,11 +30,12 @@
 
 **Mandadito** centraliza la planeación semanal de comidas y las compras del mercado o súper en una sola app para Android e iOS:
 
+- **Arranque *offline-first* inmediato** mediante un **Splash minimalista** con el logotipo oficial (sin pantalla de Login obligatoria).
 - **Planeación semanal ordenada** por año, mes y semana, con color dinámico y seguimiento de estado (`Completada`, `Actual`, `Pendiente`).
 - **Vista diaria con gestos nativos** (`Dom`–`Sáb`), *swipe-to-delete*, complementos e indicador de receta vinculada.
 - **Lista consolidada (*El Mandadito*)** que suma cantidades compatibles por ingrediente y categoría conservando el origen por platillo.
 - **Recetario en dos caminos:** consulta/edita recetas completas o crea una nueva receta precargada desde los ingredientes de cualquier comida.
-- **Respaldo desacoplado en Google Drive** (carpeta configurable, por defecto `Recetas de Mandadito`).
+- **Respaldo opcional en Google Drive desde Ajustes** (OAuth desacoplado, carpeta configurable `Recetas de Mandadito`, verificación de carpeta existente y desconexión conservando recetas locales).
 
 ---
 
@@ -44,12 +45,12 @@
 src/
 ├── app/                   # Rutas Expo Router ((tabs)/semanas, recetas, ajustes, semana/[id], receta/[id], receta/editar, mandadito)
 ├── components/
-│   ├── common/            # MandaditoLogo, SwipeableDeleteRow, ConfirmDeleteModal
+│   ├── common/            # AppSplashScreen, MandaditoLogo, SwipeableDeleteRow, ConfirmDeleteModal, ThemedConfirmModal
 │   ├── navigation/        # AppHeader, FloatingTabBar, BottomBlurDock
 │   ├── semanas/           # YearMonthFilter, WeekCard, WeekActionModal, PendingAlertBanner
 │   ├── detalle-semana/    # DaySelector, MealCard, MealFormModal, IngredientFormModal, IngredientRowItem
 │   └── recetas/           # StepFormModal
-├── services/backup/       # Puerto desacoplado BackupStoragePort + LocalBackupAdapter
+├── services/backup/       # Puerto desacoplado BackupStoragePort + LocalBackupAdapter + GoogleDriveBackupAdapter
 ├── store/                 # Zustand + AsyncStorage (semanas, recetas, ajustes, seed, selectores)
 ├── theme/                 # Tokens Light/Dark, tipografía Fredoka y ThemeProvider
 ├── types/                 # Interfaces del dominio (SemanaPlan, ComidaSlot, IngredienteItem, Receta)
@@ -61,6 +62,7 @@ src/
 | **Framework** | Expo `~58.1`, React Native `0.88`, React `19.3`, TypeScript `~6.0` |
 | **Navegación** | `expo-router`, `expo-linking`, `react-native-screens`, `react-native-safe-area-context` |
 | **Estado y Datos** | `zustand`, `@react-native-async-storage/async-storage`, `expo-secure-store` |
+| **Auth y Respaldo** | `expo-auth-session`, `expo-web-browser`, `expo-crypto` (Google Drive desacoplado en Ajustes) |
 | **UI y Gestos** | `react-native-svg`, `expo-blur`, `react-native-gesture-handler`, `react-native-reanimated`, `@expo-google-fonts/fredoka`, `@expo/vector-icons` |
 | **Calidad** | ESLint `^9` (`eslint-config-expo`), TypeScript strict, `@expo/agent-cli` |
 

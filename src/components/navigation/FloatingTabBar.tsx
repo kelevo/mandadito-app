@@ -17,7 +17,6 @@ const TAB_CONFIG: Record<string, { label: string; icon: TabIconName }> = {
 
 const ROUTES_WITH_BOTTOM_DOCK = new Set([
   'semanas',
-  'ajustes',
   'semana/[id]',
   'receta/[id]',
   'receta/editar',
