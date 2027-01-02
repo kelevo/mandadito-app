@@ -15,7 +15,7 @@ const TAB_CONFIG: Record<string, { label: string; icon: TabIconName }> = {
   ajustes: { label: 'Ajustes', icon: 'settings' },
 };
 
-const ROUTES_WITH_BOTTOM_DOCK = new Set(['semanas', 'ajustes']);
+const ROUTES_WITH_BOTTOM_DOCK = new Set(['semanas', 'ajustes', 'semana/[id]']);
 
 export function FloatingTabBar({
   state,
@@ -75,7 +75,9 @@ export function FloatingTabBar({
           }
 
           const { options } = descriptors[route.key];
-          const isFocused = state.index === index;
+          const isFocused =
+            state.index === index ||
+            (route.name === 'semanas' && activeRouteName === 'semana/[id]');
 
           const onPress = () => {
             const event = emitter.emit({
@@ -84,7 +86,8 @@ export function FloatingTabBar({
               canPreventDefault: true,
             });
 
-            if (!isFocused && !event.defaultPrevented) {
+            const isAlreadyOnExactRoute = state.index === index;
+            if (!isAlreadyOnExactRoute && !event.defaultPrevented) {
               navigateToTab(route.key);
             }
           };

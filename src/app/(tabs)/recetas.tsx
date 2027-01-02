@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MandaditoLogo } from '../../components/common/MandaditoLogo';
+import { AppHeader } from '../../components/navigation/AppHeader';
 import { TYPOGRAPHY, useAppTheme } from '../../theme';
 
 export default function RecetasScreen() {
@@ -11,8 +11,8 @@ export default function RecetasScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={styles.header}>
-        <MandaditoLogo />
+      <View style={styles.topPadding}>
+        <AppHeader variant="logo-only" horizontalPadding={20} />
       </View>
 
       <View style={styles.body}>
@@ -39,9 +39,8 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
   },
-  header: {
+  topPadding: {
     paddingTop: 12,
-    paddingBottom: 14,
   },
   body: {
     flex: 1,

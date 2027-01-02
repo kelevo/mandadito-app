@@ -1,4 +1,8 @@
-import type { EstadoSemana, SemanaPlan } from '../types/mandadito';
+import type { ComidaSlot, DiaSemana, EstadoSemana, SemanaPlan } from '../types/mandadito';
+
+export function getComidasByDia(semana: SemanaPlan, dia: DiaSemana): ComidaSlot[] {
+  return semana.comidas.filter((comida) => comida.dia === dia);
+}
 
 export function getSemanaComidasCount(semana: SemanaPlan): number {
   return semana.comidas.length;

@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MandaditoLogo } from '../../components/common/MandaditoLogo';
+import { AppHeader } from '../../components/navigation/AppHeader';
 import { BottomBlurDock } from '../../components/navigation/BottomBlurDock';
 import { PendingAlertBanner } from '../../components/semanas/PendingAlertBanner';
 import { WeekActionModal } from '../../components/semanas/WeekActionModal';
@@ -76,9 +76,7 @@ export default function SemanasScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.logoRow}>
-          <MandaditoLogo />
-        </View>
+        <AppHeader variant="logo-only" />
 
         {showPendingAlert && currentSemana && (
           <View style={styles.alertWrapper}>
@@ -194,10 +192,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 185,
-  },
-  logoRow: {
-    marginTop: 8,
-    marginBottom: 22,
   },
   alertWrapper: {
     marginBottom: 16,
