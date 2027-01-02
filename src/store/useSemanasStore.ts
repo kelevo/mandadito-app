@@ -47,6 +47,11 @@ interface SemanasState {
   createSemana: (input: CreateSemanaInput) => SemanaMutationResult;
   duplicateSemana: (input: DuplicateSemanaInput) => SemanaMutationResult;
   addComida: (semanaId: string, comida: Omit<ComidaSlot, 'id'>) => ComidaSlot | null;
+  updateComida: (
+    semanaId: string,
+    comidaId: string,
+    updated: Omit<ComidaSlot, 'id'>
+  ) => ComidaSlot | null;
   removeComida: (semanaId: string, comidaId: string) => void;
   setHasHydrated: (hydrated: boolean) => void;
 }
@@ -247,6 +252,42 @@ export const useSemanasStore = create<SemanasState>()(
         });
 
         return newComida;
+      },
+
+      updateComida: (semanaId, comidaId, updatedInput) => {
+        const currentSemanas = get().semanas;
+        const targetSemana = currentSemanas.find((s) => s.id === semanaId);
+        if (!targetSemana) {
+          return null;
+        }
+
+        const existingComida = targetSemana.comidas.find((c) => c.id === comidaId);
+        if (!existingComida) {
+          return null;
+        }
+
+        const updatedComida: ComidaSlot = {
+          ...updatedInput,
+          id: comidaId,
+          ingredientes: updatedInput.ingredientes.map((ing) => ({
+            ...ing,
+            id: ing.id || generateId('ing'),
+            origenComidaIds: ing.origenComidaIds?.length ? ing.origenComidaIds : [comidaId],
+          })),
+        };
+
+        set({
+          semanas: currentSemanas.map((s) =>
+            s.id === semanaId
+              ? {
+                  ...s,
+                  comidas: s.comidas.map((c) => (c.id === comidaId ? updatedComida : c)),
+                }
+              : s
+          ),
+        });
+
+        return updatedComida;
       },
 
       removeComida: (semanaId, comidaId) => {

@@ -64,10 +64,10 @@ Consulta todas las pantallas de diseño en [`docs/figma-views/`](./docs/figma-vi
 - **Header y Footer unificados:** `AppHeader` (`logo-only` y `with-back`) con logo SVG adaptativo y barra inferior flotante (`FloatingTabBar` + `BottomBlurDock` con *background blur*).
 - **Pantalla `Semanas`:** selector flotante de año + scroll horizontal de meses, tarjetas con color dinámico y estado, y modal de crear/duplicar semana con validación de calendario real y bloqueo de duplicados.
 - **Pantalla `DetalleSemana`:** selector diario `Dom`–`Sáb`, tarjetas de comidas con ícono de receta y complemento, *swipe-to-delete* izquierda/derecha persistido localmente y navegación preparada hacia los dos caminos de recetas.
+- **Modales `Agregar / Editar comida` y `Agregar / Editar ingrediente`:** selector de tipo, vinculación opcional de complemento existente, lista de ingredientes en contenedor de alto fijo con scroll interno + edición al tocar + *swipe-to-delete*, entrada decimal normalizada (`,` / `.`, `> 0`), unidad/presentación (`KG`, `G`, `Piezas`, `L`, `ML`, `Lata`, `Manojo`, `Monto ($)`) y grupo de compra exclusivo.
 - **Persistencia *offline-first*:** Zustand + `AsyncStorage`, datos semilla idempotentes, pantalla `Ajustes` en modo local y puerto desacoplado (`BackupStoragePort` + `LocalBackupAdapter`) listo para Google Drive.
 
 ### 🚧 Roadmap
-- [ ] Modales completos de **Agregar comida** y **Agregar ingrediente**.
 - [ ] **El Mandadito:** consolidación semanal por categoría, filtros, *Ya surtido* y artículos extra.
 - [ ] **Recetario:** lectura completa y creación/edición precargada desde ingredientes.
 - [ ] **Google OAuth + Google Drive:** inicio de sesión y adaptador `GoogleDriveBackupAdapter`.
@@ -84,12 +84,12 @@ src/
 │   ├── common/            # MandaditoLogo (SVG adaptativo Light/Dark)
 │   ├── navigation/        # AppHeader, FloatingTabBar, BottomBlurDock
 │   ├── semanas/           # YearMonthFilter, WeekCard, WeekActionModal, PendingAlertBanner
-│   └── detalle-semana/    # DaySelector, MealCard (swipe-to-delete), AddMealPlaceholderModal
+│   └── detalle-semana/    # DaySelector, MealCard, MealFormModal, IngredientFormModal, IngredientRowItem
 ├── services/backup/       # Puerto desacoplado BackupStoragePort + LocalBackupAdapter
 ├── store/                 # Zustand + AsyncStorage (semanas, ajustes, seed, selectores)
 ├── theme/                 # Tokens Light/Dark, tipografía Fredoka y ThemeProvider
 ├── types/                 # Interfaces del dominio (SemanaPlan, ComidaSlot, IngredienteItem, Receta)
-└── utils/                 # Validación de rangos de fechas y prevención de duplicados
+└── utils/                 # Validación de semanas, duplicados y cantidades decimales de ingredientes
 ```
 
 | Capa | Tecnologías |
