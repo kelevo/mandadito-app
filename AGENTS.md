@@ -14,9 +14,9 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 - **Framework:** Expo (`~58`) + React Native (`0.88`) + React (`19`) + TypeScript.
 - **Navegación:** **Expo Router** (`src/app/`). Rutas principales esperadas:
-  - `(auth)/login.tsx` — Login con Google
+  - Arranque directo *offline-first* con Splash minimalista (`AppSplashScreen` en `_layout.tsx`) hacia `(tabs)/semanas.tsx` (sin Login obligatorio al inicio)
   - `(tabs)/semanas.tsx`, `(tabs)/recetas.tsx`, `(tabs)/ajustes.tsx` — Barra inferior flotante personalizada
-  - `semana/[id].tsx`, `mandadito/[semanaId].tsx`, `receta/[id].tsx` y modales/bottom sheets
+  - `(tabs)/semana/[id].tsx`, `mandadito/[semanaId].tsx`, `(tabs)/receta/[id].tsx`, `(tabs)/receta/editar.tsx` y modales/bottom sheets
 - **Estado y persistencia:** `zustand`, `@react-native-async-storage/async-storage`, `expo-secure-store`.
 - **UI y gestos:** `react-native-gesture-handler`, `react-native-reanimated`, `@expo/vector-icons` (`MaterialIcons`) y tipografía **Fredoka** (`expo-font` / `@expo-google-fonts/fredoka`).
 - **Carpetas fuera de rutas:**
@@ -38,14 +38,14 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 ### Convenciones Visuales y de UI (aplicar en todas las vistas y futuras propuestas OpenSpec)
 
-- **Header único (`AppHeader`):** todas las pantallas (excepto Login) deben usar `src/components/navigation/AppHeader.tsx` en lugar de maquetar encabezados locales, garantizando posición, altura (`40px`), márgenes (`marginTop: 8`, `marginBottom: 22`) y logo (`MandaditoLogo`, `151×32`) idénticos en toda la app:
+- **Header único (`AppHeader`):** todas las pantallas (excepto el Splash inicial) deben usar `src/components/navigation/AppHeader.tsx` en lugar de maquetar encabezados locales, garantizando posición, altura (`40px`), márgenes (`marginTop: 8`, `marginBottom: 22`) y logo (`MandaditoLogo`, `151×32`) idénticos en toda la app:
   - `variant="logo-only"` para vistas raíz (`Semanas`, `Recetas`).
   - `variant="with-back"` para vistas con retorno (`DetalleSemana`, `Ajustes`, `Mandadito`, `Receta`), con botón circular `arrow-back` (`38×38`, `borderRadius: 19`) y espaciador simétrico derecho.
 - **Logo oficial:** `MandaditoLogo` (`react-native-svg` basado en `assets/images/logo-mandadito.svg`, tamaño base `151×32`) con la "M" en `#7692FF` y el texto en `#1D1D1B` (Light) / `#FFFFFF` (Dark).
 - **Footer único (`FloatingTabBar` + `BottomBlurDock`):** todas las pantallas dentro de la navegación principal deben reutilizar el mismo contenedor inferior flotante de 3 pestañas (`Semanas`, `Recetas`, `Ajustes`) mediante `FloatingTabBar` (ubicando las vistas con barra visible dentro del grupo `(tabs)` con `href: null` cuando sean sub-rutas como `semana/[id]`), acompañado de `BottomBlurDock` cuando exista CTA inferior (`expo-blur`, esquinas superiores `20px` y despeje inferior `insets.bottom + 14`).
 - **Selector de año flotante:** el botón de año (`height: 36`, `borderRadius: 18`) flota sobre el borde izquierdo del `ScrollView` de meses sin recorte rectangular opaco, usando la sombra direccional de Figma (`boxShadow: '4px 0px 5px 0px rgba(0, 49, 104, 0.25)'` en Light y `'4px 0px 6px 0px rgba(0, 0, 0, 0.45)'` en Dark).
 - **Modales y Bottom Sheets:** todos los modales deben cerrarse tanto con su botón `X` como **al tocar fuera del contenido**, y deben llevar un fondo con efecto *blur* ligero (`BlurView` `intensity={16}` + scrim sutil) para dar sensación de profundidad.
-- **Swipe-to-delete y confirmación temática:** usar siempre `src/components/common/SwipeableDeleteRow.tsx` (solapando la tarjeta frontal sobre el fondo `#BA1A1A` para evitar huecos en esquinas redondeadas) junto con `src/components/common/ConfirmDeleteModal.tsx` (modal temático Light/Dark con Fredoka y `BlurView`) en lugar de `Alert.alert` nativo.
+- **Swipe-to-delete y confirmación temática:** usar siempre `src/components/common/SwipeableDeleteRow.tsx` (solapando la tarjeta frontal sobre el fondo `#BA1A1A` para evitar huecos en esquinas redondeadas) junto con `src/components/common/ConfirmDeleteModal.tsx` o `src/components/common/ThemedConfirmModal.tsx` (modales temáticos Light/Dark con Fredoka y `BlurView`, cerrables al tocar fuera y nunca `Alert.alert` nativo).
 - **Validación de semanas:** usar `src/utils/weekDateValidation.ts` para impedir semanas duplicadas con el mismo rango y días fuera del calendario real del mes (incluyendo años bisiestos y cruces de fin de mes).
 
 ## Flujo Spec-Driven Development (OpenSpec)

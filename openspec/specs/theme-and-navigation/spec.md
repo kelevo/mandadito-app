@@ -31,4 +31,4 @@ La aplicación SHALL mostrar una barra de navegación inferior flotante con bord
 
 #### Scenario: Pantalla base de Ajustes en modo offline-first
 - **WHEN** el usuario abre la pestaña `Ajustes`
-- **THEN** la vista MUST mostrar la preferencia local de respaldo en Google Drive (checkbox/toggle), el campo editable del nombre de carpeta con valor inicial `Recetas de Mandadito`, el selector de tema Light/Dark y el botón `Cerrar sesión` en estado deshabilitado o informativo indicando que el login con Google llegará en una versión posterior
+- **THEN** la vista MUST mostrar el checkbox `"¿Guardar recetas en Google Drive?"` vinculado al flujo de autenticación y desconexión de Google Drive, el campo editable del nombre de carpeta con valor inicial `Recetas de Mandadito`, el estado de cuenta vinculada cuando exista y el selector de tema Light/Dark sin depender de una pantalla de Login obligatoria al inicio
