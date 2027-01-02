@@ -108,19 +108,19 @@ export function YearMonthFilter({
         <MaterialIcons name="keyboard-arrow-down" size={20} color={colors.textOnAccent} />
       </Pressable>
 
-      <Modal
-        visible={yearModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setYearModalVisible(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <BlurView
-            intensity={16}
-            tint={isDark ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView"
-            style={StyleSheet.absoluteFill}
-          />
+      {yearModalVisible && (
+        <Modal
+          visible={yearModalVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setYearModalVisible(false)}
+        >
+          <View style={styles.modalBackdrop}>
+            <BlurView
+              intensity={16}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
           <Pressable
             style={[StyleSheet.absoluteFill, styles.modalScrim]}
             onPress={() => setYearModalVisible(false)}
@@ -168,6 +168,7 @@ export function YearMonthFilter({
           </View>
         </View>
       </Modal>
+      )}
     </View>
   );
 }

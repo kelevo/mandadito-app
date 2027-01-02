@@ -1,13 +1,10 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React, { useRef } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import ReanimatedSwipeable, {
-  type SwipeableMethods,
-} from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 import { FONT_FAMILY, PALETTE, useAppTheme } from '../../theme';
 import type { IngredienteItem } from '../../types/mandadito';
 import { formatQuantityDisplay } from '../../utils/ingredientValidation';
+import { SwipeableDeleteRow } from '../common/SwipeableDeleteRow';
 
 interface IngredientRowItemProps {
   ingrediente: IngredienteItem;
@@ -21,87 +18,59 @@ export function IngredientRowItem({
   onDelete,
 }: IngredientRowItemProps) {
   const { colors, isDark } = useAppTheme();
-  const swipeableRef = useRef<SwipeableMethods>(null);
-
-  const handleDelete = () => {
-    swipeableRef.current?.close();
-    onDelete();
-  };
-
-  const renderDeleteAction = (side: 'left' | 'right') => (
-    <Pressable
-      onPress={handleDelete}
-      accessibilityRole="button"
-      accessibilityLabel={`Eliminar ingrediente ${ingrediente.nombre}`}
-      style={[
-        styles.deleteAction,
-        side === 'left' ? styles.deleteActionLeft : styles.deleteActionRight,
-        { backgroundColor: PALETTE.error },
-      ]}
-    >
-      <MaterialIcons name="delete" size={20} color={PALETTE.white} />
-    </Pressable>
-  );
 
   return (
-    <View style={styles.swipeWrapper}>
-      <ReanimatedSwipeable
-        ref={swipeableRef}
-        friction={2}
-        leftThreshold={44}
-        rightThreshold={44}
-        renderLeftActions={() => renderDeleteAction('left')}
-        renderRightActions={() => renderDeleteAction('right')}
-        onSwipeableOpen={handleDelete}
+    <SwipeableDeleteRow
+      borderRadius={14}
+      actionWidth={68}
+      confirmTitle="Eliminar ingrediente"
+      confirmMessage={`¿Quieres quitar "${ingrediente.nombre}" de la lista?`}
+      deleteAccessibilityLabel={`Eliminar ingrediente ${ingrediente.nombre}`}
+      onConfirmDelete={onDelete}
+    >
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Editar ingrediente ${ingrediente.nombre}`}
+        style={({ pressed }) => [
+          styles.card,
+          {
+            backgroundColor: colors.card,
+            borderColor: isDark ? colors.borderSubtle : '#E6ECFB',
+            opacity: pressed ? 0.9 : 1,
+          },
+        ]}
       >
-        <Pressable
-          onPress={onPress}
-          accessibilityRole="button"
-          accessibilityLabel={`Editar ingrediente ${ingrediente.nombre}`}
-          style={({ pressed }) => [
-            styles.card,
-            {
-              backgroundColor: colors.card,
-              borderColor: isDark ? colors.borderSubtle : '#E6ECFB',
-              opacity: pressed ? 0.9 : 1,
-            },
-          ]}
-        >
-          <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
-            {ingrediente.nombre}
+        <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
+          {ingrediente.nombre}
+        </Text>
+        <View style={styles.bottomRow}>
+          <Text style={[styles.quantity, { color: colors.textSecondary }]}>
+            {formatQuantityDisplay(ingrediente.cantidad, ingrediente.unidad)}
           </Text>
-          <View style={styles.bottomRow}>
-            <Text style={[styles.quantity, { color: colors.textSecondary }]}>
-              {formatQuantityDisplay(ingrediente.cantidad, ingrediente.unidad)}
-            </Text>
-            <View
+          <View
+            style={[
+              styles.groupBadge,
+              { backgroundColor: isDark ? colors.border : colors.tertiary },
+            ]}
+          >
+            <Text
               style={[
-                styles.groupBadge,
-                { backgroundColor: isDark ? colors.border : colors.tertiary },
+                styles.groupBadgeText,
+                { color: isDark ? colors.textPrimary : PALETTE.chipActive },
               ]}
+              numberOfLines={1}
             >
-              <Text
-                style={[
-                  styles.groupBadgeText,
-                  { color: isDark ? colors.textPrimary : PALETTE.chipActive },
-                ]}
-                numberOfLines={1}
-              >
-                {ingrediente.grupo}
-              </Text>
-            </View>
+              {ingrediente.grupo}
+            </Text>
           </View>
-        </Pressable>
-      </ReanimatedSwipeable>
-    </View>
+        </View>
+      </Pressable>
+    </SwipeableDeleteRow>
   );
 }
 
 const styles = StyleSheet.create({
-  swipeWrapper: {
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
   card: {
     borderRadius: 14,
     borderWidth: 1,
@@ -132,18 +101,5 @@ const styles = StyleSheet.create({
   groupBadgeText: {
     fontFamily: FONT_FAMILY.medium,
     fontSize: 11,
-  },
-  deleteAction: {
-    width: 68,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deleteActionLeft: {
-    borderTopLeftRadius: 14,
-    borderBottomLeftRadius: 14,
-  },
-  deleteActionRight: {
-    borderTopRightRadius: 14,
-    borderBottomRightRadius: 14,
   },
 });

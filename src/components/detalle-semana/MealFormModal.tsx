@@ -131,6 +131,10 @@ export function MealFormModal({
     onClose();
   };
 
+  if (!visible) {
+    return null;
+  }
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={styles.flex}>
@@ -139,7 +143,6 @@ export function MealFormModal({
           <BlurView
             intensity={16}
             tint={isDark ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView"
             style={StyleSheet.absoluteFill}
           />
           <Pressable

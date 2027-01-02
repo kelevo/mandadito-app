@@ -52,6 +52,13 @@ interface SemanasState {
     comidaId: string,
     updated: Omit<ComidaSlot, 'id'>
   ) => ComidaSlot | null;
+  linkRecetaToComida: (
+    semanaId: string,
+    comidaId: string,
+    recetaId: string,
+    ingredientes: IngredienteItem[],
+    nombre?: string
+  ) => void;
   removeComida: (semanaId: string, comidaId: string) => void;
   setHasHydrated: (hydrated: boolean) => void;
 }
@@ -288,6 +295,33 @@ export const useSemanasStore = create<SemanasState>()(
         });
 
         return updatedComida;
+      },
+
+      linkRecetaToComida: (semanaId, comidaId, recetaId, ingredientes, nombre) => {
+        set((state) => ({
+          semanas: state.semanas.map((s) =>
+            s.id === semanaId
+              ? {
+                  ...s,
+                  comidas: s.comidas.map((c) =>
+                    c.id === comidaId
+                      ? {
+                          ...c,
+                          recetaId,
+                          nombre: nombre?.trim() ? nombre.trim() : c.nombre,
+                          ingredientes: ingredientes.map((ing) => ({
+                            ...ing,
+                            origenComidaIds: ing.origenComidaIds?.length
+                              ? ing.origenComidaIds
+                              : [comidaId],
+                          })),
+                        }
+                      : c
+                  ),
+                }
+              : s
+          ),
+        }));
       },
 
       removeComida: (semanaId, comidaId) => {

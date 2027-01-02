@@ -15,7 +15,13 @@ const TAB_CONFIG: Record<string, { label: string; icon: TabIconName }> = {
   ajustes: { label: 'Ajustes', icon: 'settings' },
 };
 
-const ROUTES_WITH_BOTTOM_DOCK = new Set(['semanas', 'ajustes', 'semana/[id]']);
+const ROUTES_WITH_BOTTOM_DOCK = new Set([
+  'semanas',
+  'ajustes',
+  'semana/[id]',
+  'receta/[id]',
+  'receta/editar',
+]);
 
 export function FloatingTabBar({
   state,
@@ -42,7 +48,6 @@ export function FloatingTabBar({
           <BlurView
             intensity={24}
             tint={isDark ? 'dark' : 'light'}
-            experimentalBlurMethod="dimezisBlurView"
             style={StyleSheet.absoluteFill}
           />
           <View
@@ -77,7 +82,9 @@ export function FloatingTabBar({
           const { options } = descriptors[route.key];
           const isFocused =
             state.index === index ||
-            (route.name === 'semanas' && activeRouteName === 'semana/[id]');
+            (route.name === 'semanas' && activeRouteName === 'semana/[id]') ||
+            (route.name === 'recetas' &&
+              (activeRouteName === 'receta/[id]' || activeRouteName === 'receta/editar'));
 
           const onPress = () => {
             const event = emitter.emit({

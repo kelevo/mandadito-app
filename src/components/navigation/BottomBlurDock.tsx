@@ -27,7 +27,6 @@ export function BottomBlurDock({ children }: BottomBlurDockProps) {
       <BlurView
         intensity={24}
         tint={isDark ? 'dark' : 'light'}
-        experimentalBlurMethod="dimezisBlurView"
         style={StyleSheet.absoluteFill}
       />
       <View

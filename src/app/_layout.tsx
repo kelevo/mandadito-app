@@ -28,7 +28,6 @@ function RootNavigator() {
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="mandadito/[semanaId]" />
-        <Stack.Screen name="receta/[id]" />
       </Stack>
     </View>
   );
