@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/badge/License-MIT-success?style=flat-square" alt="MIT License" />
 </p>
 
+<br />
+
+<img src="./docs/figma-views/portadareadme.png" alt="Portada Mandadito" width="100%" />
+
 </div>
 
 ---
@@ -34,47 +38,6 @@
 
 ---
 
-## Vistas Clave
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="./docs/figma-views/Semanas.jpg" alt="Semanas" width="220" /><br />
-      <strong>Semanas</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="./docs/figma-views/DetalleSemana.jpg" alt="Detalle de Semana" width="220" /><br />
-      <strong>Detalle de Semana</strong>
-    </td>
-    <td align="center" width="33%">
-      <img src="./docs/figma-views/Mandadito.jpg" alt="El Mandadito" width="220" /><br />
-      <strong>El Mandadito</strong>
-    </td>
-  </tr>
-</table>
-
-Consulta todas las pantallas de diseño en [`docs/figma-views/`](./docs/figma-views/).
-
----
-
-## Estado del Proyecto
-
-### ✅ Implementado
-- **Navegación y tema:** Expo Router (`src/app/`), temas Light/Dark centralizados (`src/theme/`), tipografía Fredoka y `MaterialIcons`.
-- **Header y Footer unificados:** `AppHeader` (`logo-only` y `with-back`) con logo SVG adaptativo y barra inferior flotante (`FloatingTabBar` + `BottomBlurDock` con *background blur*).
-- **Pantalla `Semanas`:** selector flotante de año + scroll horizontal de meses, tarjetas con color dinámico y estado, y modal de crear/duplicar semana con validación de calendario real y bloqueo de duplicados.
-- **Pantalla `DetalleSemana`:** selector diario `Dom`–`Sáb`, tarjetas de comidas con ícono de receta y complemento, *swipe-to-delete* izquierda/derecha persistido localmente y navegación preparada hacia los dos caminos de recetas.
-- **Persistencia *offline-first*:** Zustand + `AsyncStorage`, datos semilla idempotentes, pantalla `Ajustes` en modo local y puerto desacoplado (`BackupStoragePort` + `LocalBackupAdapter`) listo para Google Drive.
-
-### 🚧 Roadmap
-- [ ] Modales completos de **Agregar comida** y **Agregar ingrediente**.
-- [ ] **El Mandadito:** consolidación semanal por categoría, filtros, *Ya surtido* y artículos extra.
-- [ ] **Recetario:** lectura completa y creación/edición precargada desde ingredientes.
-- [ ] **Google OAuth + Google Drive:** inicio de sesión y adaptador `GoogleDriveBackupAdapter`.
-- [ ] **v1.x:** generación inteligente de menú semanal (~30 recetas, regla anti-proteína consecutiva o token de IA opcional).
-
----
-
 ## Arquitectura y Stack
 
 ```text
@@ -84,12 +47,12 @@ src/
 │   ├── common/            # MandaditoLogo (SVG adaptativo Light/Dark)
 │   ├── navigation/        # AppHeader, FloatingTabBar, BottomBlurDock
 │   ├── semanas/           # YearMonthFilter, WeekCard, WeekActionModal, PendingAlertBanner
-│   └── detalle-semana/    # DaySelector, MealCard (swipe-to-delete), AddMealPlaceholderModal
+│   └── detalle-semana/    # DaySelector, MealCard, MealFormModal, IngredientFormModal, IngredientRowItem
 ├── services/backup/       # Puerto desacoplado BackupStoragePort + LocalBackupAdapter
 ├── store/                 # Zustand + AsyncStorage (semanas, ajustes, seed, selectores)
 ├── theme/                 # Tokens Light/Dark, tipografía Fredoka y ThemeProvider
 ├── types/                 # Interfaces del dominio (SemanaPlan, ComidaSlot, IngredienteItem, Receta)
-└── utils/                 # Validación de rangos de fechas y prevención de duplicados
+└── utils/                 # Validación de semanas, duplicados y cantidades decimales de ingredientes
 ```
 
 | Capa | Tecnologías |
@@ -141,7 +104,7 @@ Mandadito usa **Spec-Driven Development** con **OpenSpec** antes de implementar 
 - **Convenciones de arquitectura y UI:** [`AGENTS.md`](./AGENTS.md)
 - **Configuración OpenSpec:** [`openspec/config.yaml`](./openspec/config.yaml)
 - **Especificaciones activas:** [`openspec/specs/`](./openspec/specs/)
-- **Historial archivado:** [`openspec/changes/archive/`](./openspec/changes/archive/) (`semanas-storage-local`, `semanas-ui-polish-rules`, `detalle-semana`, `shared-chrome-and-readme`).
+- **Historial archivado:** [`openspec/changes/archive/`](./openspec/changes/archive/)
 
 ---
 

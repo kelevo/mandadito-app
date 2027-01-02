@@ -4,9 +4,9 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AddMealPlaceholderModal } from '../../../components/detalle-semana/AddMealPlaceholderModal';
 import { DaySelector, DIA_FULL_NAME } from '../../../components/detalle-semana/DaySelector';
 import { MealCard } from '../../../components/detalle-semana/MealCard';
+import { MealFormModal, type SaveMealPayload } from '../../../components/detalle-semana/MealFormModal';
 import { AppHeader } from '../../../components/navigation/AppHeader';
 import { BottomBlurDock } from '../../../components/navigation/BottomBlurDock';
 import { PendingAlertBanner } from '../../../components/semanas/PendingAlertBanner';
@@ -28,10 +28,13 @@ export default function DetalleSemanaScreen() {
   const { colors } = useAppTheme();
 
   const semana = useSemanasStore((s) => s.semanas.find((item) => item.id === id));
+  const addComida = useSemanasStore((s) => s.addComida);
+  const updateComida = useSemanasStore((s) => s.updateComida);
   const removeComida = useSemanasStore((s) => s.removeComida);
 
   const [selectedDay, setSelectedDay] = useState<DiaSemana>('Dom');
-  const [addModalVisible, setAddModalVisible] = useState(false);
+  const [mealModalVisible, setMealModalVisible] = useState(false);
+  const [editingComida, setEditingComida] = useState<ComidaSlot | null>(null);
 
   const pendingCount = useMemo(
     () => (semana ? getSemanaPendingCount(semana) : 0),
@@ -43,6 +46,22 @@ export default function DetalleSemanaScreen() {
     () => (semana ? getComidasByDia(semana, selectedDay) : []),
     [semana, selectedDay]
   );
+
+  const openAddMealModal = () => {
+    setEditingComida(null);
+    setMealModalVisible(true);
+  };
+
+  const handleSaveMeal = (payload: SaveMealPayload) => {
+    if (!semana) {
+      return;
+    }
+    if (editingComida) {
+      updateComida(semana.id, editingComida.id, payload);
+    } else {
+      addComida(semana.id, payload);
+    }
+  };
 
   const handleOpenComida = (comida: ComidaSlot) => {
     if (!semana) {
@@ -143,7 +162,7 @@ export default function DetalleSemanaScreen() {
             {DIA_FULL_NAME[selectedDay]}
           </Text>
           <Pressable
-            onPress={() => setAddModalVisible(true)}
+            onPress={openAddMealModal}
             accessibilityRole="button"
             accessibilityLabel={`Agregar comida para ${DIA_FULL_NAME[selectedDay]}`}
             style={({ pressed }) => [
@@ -182,7 +201,7 @@ export default function DetalleSemanaScreen() {
                 Toca el botón + para agregar desayunos, comidas, cenas o complementos.
               </Text>
               <Pressable
-                onPress={() => setAddModalVisible(true)}
+                onPress={openAddMealModal}
                 style={[styles.emptyActionBtn, { backgroundColor: colors.primary }]}
               >
                 <Text style={[styles.emptyActionText, { color: colors.textOnAccent }]}>
@@ -208,12 +227,14 @@ export default function DetalleSemanaScreen() {
         </Pressable>
       </BottomBlurDock>
 
-      <AddMealPlaceholderModal
-        visible={addModalVisible}
-        semanaId={semana.id}
+      <MealFormModal
+        key={`${editingComida?.id ?? 'new'}-${selectedDay}-${mealModalVisible ? 'open' : 'closed'}`}
+        visible={mealModalVisible}
         semanaLabel={weekTitle}
         dia={selectedDay}
-        onClose={() => setAddModalVisible(false)}
+        initialComida={editingComida}
+        onClose={() => setMealModalVisible(false)}
+        onSave={handleSaveMeal}
       />
     </SafeAreaView>
   );
