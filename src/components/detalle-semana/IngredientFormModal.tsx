@@ -14,7 +14,11 @@ import {
 
 import { FONT_FAMILY, TYPOGRAPHY, useAppTheme } from '../../theme';
 import type { GrupoCompra, IngredienteItem, UnidadMedida } from '../../types/mandadito';
-import { validateIngredientInput } from '../../utils/ingredientValidation';
+import {
+  formatCurrencyInput,
+  getUnitInputSuffix,
+  validateIngredientInput,
+} from '../../utils/ingredientValidation';
 
 export const UNIDADES_COMPRA: { value: UnidadMedida; label: string }[] = [
   { value: 'KG', label: 'KG' },
@@ -56,15 +60,21 @@ export function IngredientFormModal({
   const { colors, isDark } = useAppTheme();
 
   const [nombre, setNombre] = useState(initialIngredient?.nombre ?? '');
-  const [cantidadRaw, setCantidadRaw] = useState(
-    initialIngredient ? String(initialIngredient.cantidad) : ''
-  );
-  const [unidad, setUnidad] = useState<UnidadMedida>(initialIngredient?.unidad ?? 'KG');
+  const [unidad, setUnidad] = useState<UnidadMedida | null>(initialIngredient?.unidad ?? null);
+  const [cantidadRaw, setCantidadRaw] = useState(() => {
+    if (!initialIngredient) {
+      return '';
+    }
+    if (initialIngredient.unidad === 'Monto') {
+      return formatCurrencyInput(String(initialIngredient.cantidad));
+    }
+    return String(initialIngredient.cantidad);
+  });
   const [grupo, setGrupo] = useState<GrupoCompra>(
     initialIngredient?.grupo ?? 'Frutas y verduras'
   );
   const [unitDropdownOpen, setUnitDropdownOpen] = useState(false);
-  const [errorField, setErrorField] = useState<'nombre' | 'cantidad' | null>(null);
+  const [errorField, setErrorField] = useState<'nombre' | 'unidad' | 'cantidad' | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!visible) {
@@ -72,10 +82,37 @@ export function IngredientFormModal({
   }
 
   const isEditing = Boolean(initialIngredient);
+  const isQuantityUnlocked = unidad !== null;
+  const isCurrency = unidad === 'Monto';
+  const unitSuffix = getUnitInputSuffix(unidad);
+
+  const handleSelectUnidad = (nextUnidad: UnidadMedida) => {
+    setUnidad(nextUnidad);
+    setUnitDropdownOpen(false);
+    if (errorField === 'unidad') {
+      setErrorField(null);
+      setErrorMessage(null);
+    }
+    // Re-formatear el valor actual al cambiar entre Monto y otra unidad
+    if (cantidadRaw) {
+      const stripped = cantidadRaw.replace(/,/g, '');
+      setCantidadRaw(nextUnidad === 'Monto' ? formatCurrencyInput(stripped) : stripped);
+    }
+  };
 
   const handleQuantityChange = (raw: string) => {
-    const cleaned = raw.replace(/[^0-9.,]/g, '');
-    setCantidadRaw(cleaned);
+    if (!unidad) {
+      return;
+    }
+
+    if (unidad === 'Monto') {
+      setCantidadRaw(formatCurrencyInput(raw));
+    } else if (unidad === 'Piezas') {
+      setCantidadRaw(raw.replace(/[^0-9.,]/g, ''));
+    } else {
+      setCantidadRaw(raw.replace(/[^0-9.,]/g, ''));
+    }
+
     if (errorField === 'cantidad') {
       setErrorField(null);
       setErrorMessage(null);
@@ -109,6 +146,14 @@ export function IngredientFormModal({
     onSave(saved);
     onClose();
   };
+
+  const quantityPlaceholder = !isQuantityUnlocked
+    ? 'Selecciona primero la unidad'
+    : isCurrency
+      ? '1,234.55'
+      : unidad === 'Piezas'
+        ? 'Ej. 4'
+        : 'Ej. 1.5';
 
   return (
     <KeyboardAvoidingView
@@ -179,36 +224,32 @@ export function IngredientFormModal({
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Peso/piezas/monto</Text>
-            <TextInput
-              value={cantidadRaw}
-              onChangeText={handleQuantityChange}
-              keyboardType="decimal-pad"
-              placeholder="Ej. 1.5"
-              placeholderTextColor={colors.textMuted}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.background,
-                  color: colors.textPrimary,
-                  borderColor: errorField === 'cantidad' ? colors.error : 'transparent',
-                },
-              ]}
-            />
-          </View>
-
-          <View style={styles.fieldGroup}>
             <Text style={[styles.label, { color: colors.textPrimary }]}>
               Unidad / presentación
             </Text>
             <Pressable
               onPress={() => setUnitDropdownOpen((prev) => !prev)}
               accessibilityRole="button"
-              accessibilityLabel={`Unidad seleccionada: ${getUnidadLabel(unidad)}`}
-              style={[styles.selectTrigger, { backgroundColor: colors.background }]}
+              accessibilityLabel={
+                unidad
+                  ? `Unidad seleccionada: ${getUnidadLabel(unidad)}`
+                  : 'Seleccionar unidad o presentación'
+              }
+              style={[
+                styles.selectTrigger,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: errorField === 'unidad' ? colors.error : 'transparent',
+                },
+              ]}
             >
-              <Text style={[styles.selectTriggerText, { color: colors.textPrimary }]}>
-                {getUnidadLabel(unidad)}
+              <Text
+                style={[
+                  styles.selectTriggerText,
+                  { color: unidad ? colors.textPrimary : colors.textMuted },
+                ]}
+              >
+                {unidad ? getUnidadLabel(unidad) : 'Selecciona una opción'}
               </Text>
               <MaterialIcons
                 name={unitDropdownOpen ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
@@ -229,10 +270,7 @@ export function IngredientFormModal({
                   return (
                     <Pressable
                       key={option.value}
-                      onPress={() => {
-                        setUnidad(option.value);
-                        setUnitDropdownOpen(false);
-                      }}
+                      onPress={() => handleSelectUnidad(option.value)}
                       style={[
                         styles.unitOptionChip,
                         {
@@ -254,6 +292,45 @@ export function IngredientFormModal({
                 })}
               </View>
             )}
+          </View>
+
+          <View style={styles.fieldGroup}>
+            <Text
+              style={[
+                styles.label,
+                { color: isQuantityUnlocked ? colors.textPrimary : colors.textMuted },
+              ]}
+            >
+              Peso/piezas/monto
+            </Text>
+            <View
+              style={[
+                styles.maskedInputContainer,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: errorField === 'cantidad' ? colors.error : 'transparent',
+                  opacity: isQuantityUnlocked ? 1 : 0.55,
+                },
+              ]}
+            >
+              {isCurrency && (
+                <Text style={[styles.affixText, { color: colors.accent }]}>$</Text>
+              )}
+
+              <TextInput
+                value={cantidadRaw}
+                onChangeText={handleQuantityChange}
+                editable={isQuantityUnlocked}
+                keyboardType="decimal-pad"
+                placeholder={quantityPlaceholder}
+                placeholderTextColor={colors.textMuted}
+                style={[styles.maskedTextInput, { color: colors.textPrimary }]}
+              />
+
+              {unitSuffix && (
+                <Text style={[styles.affixText, { color: colors.accent }]}>{unitSuffix}</Text>
+              )}
+            </View>
           </View>
 
           <View style={styles.fieldGroup}>
@@ -367,8 +444,28 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY.regular,
     fontSize: 15,
   },
+  maskedInputContainer: {
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  maskedTextInput: {
+    flex: 1,
+    paddingVertical: 10,
+    fontFamily: FONT_FAMILY.regular,
+    fontSize: 15,
+  },
+  affixText: {
+    fontFamily: FONT_FAMILY.semiBold,
+    fontSize: 15,
+  },
   selectTrigger: {
     borderRadius: 12,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 11,
     flexDirection: 'row',

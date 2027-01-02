@@ -2,9 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BlurView } from 'expo-blur';
 import React, { useMemo, useState } from 'react';
 import {
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -136,10 +134,8 @@ export function MealFormModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={styles.flex}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.backdrop}
-        >
+        {/* Sin KeyboardAvoidingView aquí para que el teclado se superponga sin empujar el input de nombre fuera de vista */}
+        <View style={styles.backdrop}>
           <BlurView
             intensity={16}
             tint={isDark ? 'dark' : 'light'}
@@ -394,7 +390,7 @@ export function MealFormModal({
             onClose={() => setIngredientModalVisible(false)}
             onSave={handleSaveIngredient}
           />
-        </KeyboardAvoidingView>
+        </View>
       </GestureHandlerRootView>
     </Modal>
   );
