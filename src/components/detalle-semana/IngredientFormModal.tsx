@@ -3,6 +3,7 @@ import { BlurView } from 'expo-blur';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -11,6 +12,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { FONT_FAMILY, TYPOGRAPHY, useAppTheme } from '../../theme';
 import type { GrupoCompra, IngredienteItem, UnidadMedida } from '../../types/mandadito';
@@ -47,6 +49,7 @@ function getUnidadLabel(unidad: UnidadMedida): string {
 interface IngredientFormModalProps {
   visible: boolean;
   initialIngredient?: IngredienteItem | null;
+  wrapInModal?: boolean;
   onClose: () => void;
   onSave: (ingredient: IngredienteItem) => void;
 }
@@ -54,6 +57,7 @@ interface IngredientFormModalProps {
 export function IngredientFormModal({
   visible,
   initialIngredient,
+  wrapInModal = false,
   onClose,
   onSave,
 }: IngredientFormModalProps) {
@@ -155,7 +159,7 @@ export function IngredientFormModal({
         ? 'Ej. 4'
         : 'Ej. 1.5';
 
-  return (
+  const content = (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[StyleSheet.absoluteFill, styles.overlayRoot]}
@@ -163,7 +167,6 @@ export function IngredientFormModal({
       <BlurView
         intensity={16}
         tint={isDark ? 'dark' : 'light'}
-        experimentalBlurMethod="dimezisBlurView"
         style={StyleSheet.absoluteFill}
       />
       <Pressable
@@ -392,9 +395,22 @@ export function IngredientFormModal({
       </View>
     </KeyboardAvoidingView>
   );
+
+  if (wrapInModal) {
+    return (
+      <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+        <GestureHandlerRootView style={styles.flex}>{content}</GestureHandlerRootView>
+      </Modal>
+    );
+  }
+
+  return content;
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   overlayRoot: {
     zIndex: 30,
     justifyContent: 'flex-end',

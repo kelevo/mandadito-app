@@ -15,6 +15,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="recetas" options={{ title: 'Recetas' }} />
       <Tabs.Screen name="ajustes" options={{ title: 'Ajustes' }} />
       <Tabs.Screen name="semana/[id]" options={{ href: null, title: 'Detalle de Semana' }} />
+      <Tabs.Screen name="receta/[id]" options={{ href: null, title: 'Receta' }} />
+      <Tabs.Screen name="receta/editar" options={{ href: null, title: 'Editar Receta' }} />
     </Tabs>
   );
 }

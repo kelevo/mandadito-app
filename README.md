@@ -42,17 +42,18 @@
 
 ```text
 src/
-├── app/                   # Rutas Expo Router ((tabs)/semanas, recetas, ajustes, semana/[id], mandadito, receta)
+├── app/                   # Rutas Expo Router ((tabs)/semanas, recetas, ajustes, semana/[id], receta/[id], receta/editar, mandadito)
 ├── components/
-│   ├── common/            # MandaditoLogo (SVG adaptativo Light/Dark)
+│   ├── common/            # MandaditoLogo, SwipeableDeleteRow, ConfirmDeleteModal
 │   ├── navigation/        # AppHeader, FloatingTabBar, BottomBlurDock
 │   ├── semanas/           # YearMonthFilter, WeekCard, WeekActionModal, PendingAlertBanner
-│   └── detalle-semana/    # DaySelector, MealCard, MealFormModal, IngredientFormModal, IngredientRowItem
+│   ├── detalle-semana/    # DaySelector, MealCard, MealFormModal, IngredientFormModal, IngredientRowItem
+│   └── recetas/           # StepFormModal
 ├── services/backup/       # Puerto desacoplado BackupStoragePort + LocalBackupAdapter
-├── store/                 # Zustand + AsyncStorage (semanas, ajustes, seed, selectores)
+├── store/                 # Zustand + AsyncStorage (semanas, recetas, ajustes, seed, selectores)
 ├── theme/                 # Tokens Light/Dark, tipografía Fredoka y ThemeProvider
 ├── types/                 # Interfaces del dominio (SemanaPlan, ComidaSlot, IngredienteItem, Receta)
-└── utils/                 # Validación de semanas, duplicados y cantidades decimales de ingredientes
+└── utils/                 # Validación de semanas, duplicados y cantidades/máscaras de ingredientes
 ```
 
 | Capa | Tecnologías |
